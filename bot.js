@@ -1,3 +1,4 @@
+// build:1797459156416
 'use strict';
 var Telegraf=require('telegraf').Telegraf;
 var express=require('express');
@@ -12,7 +13,7 @@ var TWITTER='https://x.com/Wcas2026';
 var TG='';
 var WEBSITE='';
 var IS_CTO=false;
-var GUARD_TYPE='soft';
+var GUARD_TYPE='standard';
 var bot=new Telegraf(BOT_TOKEN);
 var app=express();app.use(express.json());
 var _SF='/tmp/state.json';
@@ -125,7 +126,12 @@ bot.on('message',async function(ctx){
   if(isPrivate){try{var gr=await smartAsk(chatHistory.join('\n'));if(gr&&gr!=='IGNORE')return ctx.reply(gr);}catch(_){}return;}
   if(RESPONSE_MODE==='focused'){if(text.indexOf('?')===-1)return;try{var gr2=await smartAsk(chatHistory.join('\n'));if(gr2&&gr2!=='IGNORE')return ctx.reply(gr2);}catch(_){}return;}
   var tkLow=TICKER.toLowerCase().replace('$','');
-  if(text.indexOf('?')!==-1||lower2.includes(tkLow)){try{var gr3=await smartAsk(chatHistory.join('\n'));if(gr3&&gr3!=='IGNORE')return ctx.reply(gr3);}catch(_){}}
+  var botUser=(ctx.botInfo&&ctx.botInfo.username||'').toLowerCase();
+  var repliedToBot=msg.reply_to_message&&msg.reply_to_message.from&&msg.reply_to_message.from.username&&msg.reply_to_message.from.username.toLowerCase()===botUser;
+  var mentionsBot=botUser&&lower2.indexOf('@'+botUser)!==-1;
+  var addressed=repliedToBot||mentionsBot;
+  var isQuestionAboutToken=text.indexOf('?')!==-1&&lower2.includes(tkLow);
+  if(addressed||isQuestionAboutToken){try{var gr3=await smartAsk(chatHistory.join('\n'));if(gr3&&gr3!=='IGNORE')return ctx.reply(gr3);}catch(_){}}
 });
 function isPromoSpam(text){var t=text.toLowerCase();var pw=['dm me','dm:','t.me/','join our','join now','pump call','100x','1000x','send me','contact me','legitimate','long-term promo','promotion','signal','call group','whale','airdrop only','giveaway','free token'];return pw.some(function(w){return t.includes(w);});}
 bot.on('message',async function(ctx){
